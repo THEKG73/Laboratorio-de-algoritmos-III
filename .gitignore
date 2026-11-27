@@ -1,1 +1,4 @@
 .vscode/
+echo "*.mp4" >> .gitignore
+git add .gitignore
+git commit -m "Ignorar archivos mp4"

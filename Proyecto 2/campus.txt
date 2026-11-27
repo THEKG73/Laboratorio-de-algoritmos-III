@@ -1,0 +1,24 @@
+8 15
+Rectorado 2
+Biblioteca 2
+Comedor 2
+Ciencias 3
+Ingenieria 3
+Laboratorios 2
+Deportes 1
+Residencias 2
+Rectorado Biblioteca 4 N
+Rectorado Comedor 6 N
+Biblioteca Comedor 3 N
+Biblioteca Ciencias 5 O
+Biblioteca Ingenieria 7 N
+Comedor Ingenieria 4 N
+Ciencias Ingenieria 2 N
+Ciencias Laboratorios 6 N
+Ingenieria Laboratorios 3 P
+Ingenieria Deportes 9 N
+Laboratorios Deportes 8 N
+Comedor Residencias 5 N
+Deportes Residencias 7 N
+Ciencias Residencias 10 N
+Rectorado Ciencias 4 N
