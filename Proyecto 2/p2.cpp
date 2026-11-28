@@ -332,8 +332,6 @@ public:
         aem_conexo = (componentes_red == 1);
     }
 
-    //Consultas David
-
     void consultaAEM() const {
         if (!aem_conexo) {
             cout << "RED NO CONEXA (" << componentes_red << " componentes)\n";
@@ -399,18 +397,223 @@ public:
         imprimirListaEnlaces(mejor_solucion);
     }
 
-    //Consultas Kevin
-
     void consultaRestringido() const {
-        
+        if (n == 0) {
+            cout << "IMPOSIBLE: sin los enlaces prohibidos la red no es conexa\n";
+            return;
+        }
+
+        vector<int> p(n), r(n, 0);
+        for (int i = 0; i < n; i++) p[i] = i;
+
+        vector<int> obligatorios;
+        vector<int> adicionales;
+        int costo_total = 0;
+        int componentes = n;
+
+        // 1. Validar ciclos entre enlaces obligatorios (O) y unirlos primero.
+        //    Si hay ciclo en O y la red sin P no es conexa, se reporta primero el ciclo en O.
+        for (int i = 0; i < m; i++) {
+            if (enlaces[i].tipo == 'O') {
+                int repU = encontrar(enlaces[i].u, p);
+                int repV = encontrar(enlaces[i].v, p);
+                if (repU == repV) {
+                    cout << "IMPOSIBLE: los enlaces obligatorios forman un ciclo\n";
+                    return;
+                }
+                unirRep(repU, repV, p, r);
+                obligatorios.push_back(i);
+                costo_total += enlaces[i].costo;
+                componentes--;
+            }
+        }
+
+        // 2. Completar el árbol abarcador mínimo usando enlaces no prohibidos ('N' y 'O' ya unidos)
+        for (int i = 0; i < m; i++) {
+            if (enlaces[i].tipo == 'P') continue;
+            if (enlaces[i].tipo == 'O') continue;
+
+            int repU = encontrar(enlaces[i].u, p);
+            int repV = encontrar(enlaces[i].v, p);
+            if (repU != repV) {
+                unirRep(repU, repV, p, r);
+                adicionales.push_back(i);
+                costo_total += enlaces[i].costo;
+                componentes--;
+            }
+        }
+
+        // 3. Si tras considerar todos los enlaces permitidos queda más de 1 componente,
+        //    la red sin enlaces prohibidos no es conexa.
+        if (componentes != 1) {
+            cout << "IMPOSIBLE: sin los enlaces prohibidos la red no es conexa\n";
+            return;
+        }
+
+        cout << "COSTO " << costo_total << "\n";
+        for (size_t i = 0; i < obligatorios.size(); i++) {
+            if (i > 0) cout << " ";
+            const Enlace& e = enlaces[obligatorios[i]];
+            cout << id_a_nombre[e.u] << "-" << id_a_nombre[e.v] << " (" << e.costo << ")";
+        }
+        for (size_t i = 0; i < adicionales.size(); i++) {
+            if (!obligatorios.empty() || i > 0) cout << " ";
+            const Enlace& e = enlaces[adicionales[i]];
+            cout << id_a_nombre[e.u] << "-" << id_a_nombre[e.v] << " (" << e.costo << ")";
+        }
+        cout << "\n";
     }
 
     void consultaRespaldo() const {
-        
+        if (!aem_conexo || n <= 1 || static_cast<int>(enlaces_aem.size()) != n - 1) {
+            cout << "NO EXISTE\n";
+            return;
+        }
+
+        int mejor_costo = INF;
+        int mejor_sale_idx = -1;
+        int mejor_entra_idx = -1;
+
+        // Recorremos los enlaces del AEM en el orden en que fueron agregados
+        for (int k = 0; k < static_cast<int>(enlaces_aem.size()); k++) {
+            int idx_sale = enlaces_aem[k];
+            const Enlace& e_sale = enlaces[idx_sale];
+
+            // Construimos el DSU con todos los demás enlaces del AEM (sin e_sale).
+            // Esto divide el árbol en exactamente 2 componentes conexas.
+            vector<int> p(n), r(n, 0);
+            for (int i = 0; i < n; i++) p[i] = i;
+
+            for (int t = 0; t < static_cast<int>(enlaces_aem.size()); t++) {
+                if (t == k) continue;
+                int idx_aem = enlaces_aem[t];
+                int repU = encontrar(enlaces[idx_aem].u, p);
+                int repV = encontrar(enlaces[idx_aem].v, p);
+                if (repU != repV) {
+                    unirRep(repU, repV, p, r);
+                }
+            }
+
+            // Buscamos el primer enlace candidato (en el orden de desempate ya ordenado)
+            // que conecte ambas mitades y sea distinto del enlace eliminado.
+            for (int j = 0; j < m; j++) {
+                if (j == idx_sale || en_aem[j]) continue;
+
+                int repU = encontrar(enlaces[j].u, p);
+                int repV = encontrar(enlaces[j].v, p);
+                if (repU != repV) {
+                    int costo_candidato = costo_aem - e_sale.costo + enlaces[j].costo;
+                    // Estricto '<' garantiza:
+                    // 1) menor costo total,
+                    // 2) si empata, gana 'sale' agregado antes al AEM (bucle externo 'k'),
+                    // 3) para el mismo 'sale', gana 'entra' primero según la regla de orden (bucle 'j').
+                    if (costo_candidato < mejor_costo) {
+                        mejor_costo = costo_candidato;
+                        mejor_sale_idx = idx_sale;
+                        mejor_entra_idx = j;
+                    }
+                    break; // El primer enlace válido para este corte ya es el de menor costo/desempate para 'k'
+                }
+            }
+        }
+
+        if (mejor_costo == INF) {
+            cout << "NO EXISTE\n";
+            return;
+        }
+
+        const Enlace& sale = enlaces[mejor_sale_idx];
+        const Enlace& entra = enlaces[mejor_entra_idx];
+        cout << "COSTO " << mejor_costo
+             << " (sale " << id_a_nombre[sale.u] << "-" << id_a_nombre[sale.v] << " (" << sale.costo << ")"
+             << ", entra " << id_a_nombre[entra.u] << "-" << id_a_nombre[entra.v] << " (" << entra.costo << "))\n";
     }
 
     void consultaCentro() const {
-        
+        if (!aem_conexo || n == 0) {
+            cout << "RED NO CONEXA\n";
+            return;
+        }
+
+        const auto& adj_aem = arbolAEM.obtenerListaReferencia();
+        vector<int> excentricidad(n, 0);
+        int radio = INF;
+        int diametro = 0;
+
+        // BFS desde cada edificio sobre el árbol AEM para hallar su excentricidad en saltos
+        for (int inicio = 0; inicio < n; inicio++) {
+            vector<int> dist(n, -1);
+            queue<int> q;
+            dist[inicio] = 0;
+            q.push(inicio);
+
+            int max_d = 0;
+            while (!q.empty()) {
+                int actual = q.front();
+                q.pop();
+                for (const auto& arista : adj_aem[actual]) {
+                    int vec = arista.first;
+                    if (dist[vec] == -1) {
+                        dist[vec] = dist[actual] + 1;
+                        if (dist[vec] > max_d) max_d = dist[vec];
+                        q.push(vec);
+                    }
+                }
+            }
+
+            excentricidad[inicio] = max_d;
+            if (max_d < radio) radio = max_d;
+            if (max_d > diametro) diametro = max_d;
+        }
+
+        vector<int> centros;
+        for (int i = 0; i < n; i++) {
+            if (excentricidad[i] == radio) {
+                centros.push_back(i);
+            }
+        }
+
+        // Raíz: primer centro (menor posición, ya que recorremos i de 0 a n-1)
+        int raiz = centros[0];
+        vector<int> nivel(n, -1);
+        queue<int> q;
+        nivel[raiz] = 0;
+        q.push(raiz);
+
+        int altura = 0;
+        while (!q.empty()) {
+            int actual = q.front();
+            q.pop();
+            for (const auto& arista : adj_aem[actual]) {
+                int vec = arista.first;
+                if (nivel[vec] == -1) {
+                    nivel[vec] = nivel[actual] + 1;
+                    if (nivel[vec] > altura) altura = nivel[vec];
+                    q.push(vec);
+                }
+            }
+        }
+
+        vector<int> nodos_por_nivel(altura + 1, 0);
+        for (int i = 0; i < n; i++) {
+            nodos_por_nivel[nivel[i]]++;
+        }
+
+        cout << "CENTROS";
+        for (int c : centros) {
+            cout << " " << id_a_nombre[c];
+        }
+        cout << "\n";
+
+        cout << "RADIO " << radio << " DIAMETRO " << diametro << "\n";
+
+        cout << "ARBORESCENCIA desde " << id_a_nombre[raiz]
+             << ": altura " << altura
+             << ", nodos por nivel";
+        for (int cnt : nodos_por_nivel) {
+            cout << " " << cnt;
+        }
+        cout << "\n";
     }
 };
 

@@ -1,0 +1,20 @@
+8 11
+canchas 2
+MYS 2
+CB1 2
+CB2 2
+Comedor 3
+MEM 2
+EGE 2
+ENE 2
+canchas MYS 3 N
+MYS CB1 4 N
+CB1 CB2 5 N
+CB2 Comedor 6 N
+Comedor MEM 2 N
+MEM EGE 4 N
+EGE ENE 5 N
+canchas CB1 5 N
+MEM ENE 6 N
+CB1 Comedor 7 O
+MYS Comedor 8 P

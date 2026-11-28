@@ -1,0 +1,14 @@
+7 6
+biblioteca 2
+rectorado 2
+MYS 3
+FE1 2
+FE2 2
+QYP 2
+MEM 2
+biblioteca rectorado 4 N
+rectorado MYS 5 O
+biblioteca MYS 6 N
+FE1 FE2 3 N
+QYP MEM 7 N
+FE2 QYP 4 P
