@@ -1,7 +1,7 @@
 # Proyecto 2: Diseño de la red de fibra óptica del campus
 **Integrantes:**
 * David Garrido - 2310610
-* Kevin Gomes   - 2310170
+* Kevin Gomes - 2310170
 
 ## Detalles Técnicos
 * **Lenguaje de Programación:** C++

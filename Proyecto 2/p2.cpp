@@ -6,7 +6,6 @@
 #include <fstream>
 #include <queue>
 #include <limits>
-#include <set>
 #include <algorithm>
 
 using namespace std;
@@ -411,8 +410,8 @@ public:
         int costo_total = 0;
         int componentes = n;
 
-        // 1. Validar ciclos entre enlaces obligatorios (O) y unirlos primero.
-        //    Si hay ciclo en O y la red sin P no es conexa, se reporta primero el ciclo en O.
+        // Validar ciclos entre enlaces obligatorios (O) y unirlos primero.
+        // Si hay ciclo en O y la red sin P no es conexa, se reporta primero el ciclo en O.
         for (int i = 0; i < m; i++) {
             if (enlaces[i].tipo == 'O') {
                 int repU = encontrar(enlaces[i].u, p);
@@ -428,10 +427,9 @@ public:
             }
         }
 
-        // 2. Completar el árbol abarcador mínimo usando enlaces no prohibidos ('N' y 'O' ya unidos)
+        // Completar el arbol restringido con enlaces 'N' (partiendo de los 'O' ya unidos)
         for (int i = 0; i < m; i++) {
-            if (enlaces[i].tipo == 'P') continue;
-            if (enlaces[i].tipo == 'O') continue;
+            if (enlaces[i].tipo != 'N') continue;
 
             int repU = encontrar(enlaces[i].u, p);
             int repV = encontrar(enlaces[i].v, p);
@@ -443,8 +441,7 @@ public:
             }
         }
 
-        // 3. Si tras considerar todos los enlaces permitidos queda más de 1 componente,
-        //    la red sin enlaces prohibidos no es conexa.
+        // Si queda mas de una componente, no es conexa sin los prohibidos
         if (componentes != 1) {
             cout << "IMPOSIBLE: sin los enlaces prohibidos la red no es conexa\n";
             return;
@@ -479,8 +476,7 @@ public:
             int idx_sale = enlaces_aem[k];
             const Enlace& e_sale = enlaces[idx_sale];
 
-            // Construimos el DSU con todos los demás enlaces del AEM (sin e_sale).
-            // Esto divide el árbol en exactamente 2 componentes conexas.
+            // Armamos los conjuntos disjuntos con el resto de enlaces del AEM
             vector<int> p(n), r(n, 0);
             for (int i = 0; i < n; i++) p[i] = i;
 
@@ -494,8 +490,7 @@ public:
                 }
             }
 
-            // Buscamos el primer enlace candidato (en el orden de desempate ya ordenado)
-            // que conecte ambas mitades y sea distinto del enlace eliminado.
+            // Buscamos el primer enlace fuera del AEM que reconecte ambas componentes
             for (int j = 0; j < m; j++) {
                 if (j == idx_sale || en_aem[j]) continue;
 
@@ -503,16 +498,13 @@ public:
                 int repV = encontrar(enlaces[j].v, p);
                 if (repU != repV) {
                     int costo_candidato = costo_aem - e_sale.costo + enlaces[j].costo;
-                    // Estricto '<' garantiza:
-                    // 1) menor costo total,
-                    // 2) si empata, gana 'sale' agregado antes al AEM (bucle externo 'k'),
-                    // 3) para el mismo 'sale', gana 'entra' primero según la regla de orden (bucle 'j').
+                    // Solo actualizamos si mejora el costo para mantener el desempate por orden del AEM
                     if (costo_candidato < mejor_costo) {
                         mejor_costo = costo_candidato;
                         mejor_sale_idx = idx_sale;
                         mejor_entra_idx = j;
                     }
-                    break; // El primer enlace válido para este corte ya es el de menor costo/desempate para 'k'
+                    break;
                 }
             }
         }
