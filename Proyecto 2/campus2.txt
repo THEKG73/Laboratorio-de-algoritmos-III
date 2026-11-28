@@ -1,0 +1,16 @@
+6 9
+EGE 2
+Pabellon1 3
+Pabellon2 3
+Pabellon3 2
+Pabellon4 2
+Pabellon5 1
+Pabellon3 Pabellon2 3 P
+Pabellon2 Pabellon1 3 P
+Pabellon1 EGE 4 O
+EGE Pabellon3 4 N
+Pabellon2 EGE 4 N
+Pabellon4 Pabellon1 5 N
+Pabellon2 Pabellon5 5 N
+EGE Pabellon4 6 N
+Pabellon3 Pabellon4 2 P
