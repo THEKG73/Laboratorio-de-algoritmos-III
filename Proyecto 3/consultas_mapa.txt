@@ -1,0 +1,5 @@
+DIJKSTRA Catia Petare
+ASTAR Catia Petare
+BELLMAN Catia Petare
+ASTAR El_Valle Altamira
+TABLA Catia Chacao Petare Baruta

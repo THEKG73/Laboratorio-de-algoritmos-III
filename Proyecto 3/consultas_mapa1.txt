@@ -1,0 +1,8 @@
+DIJKSTRA Terminal Universidad
+ASTAR Terminal Universidad
+DIJKSTRA Terminal Hospital
+ASTAR Terminal Hospital
+DIJKSTRA Terminal Isla_Sur
+ASTAR Terminal Isla_Sur
+DIJKSTRA Centro Centro
+ASTAR Centro Centro 

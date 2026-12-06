@@ -1,0 +1,17 @@
+7 9
+Terminal 0 0
+Centro 3 0
+Mirador 0 4
+Parque 6 0
+Hospital 6 3
+Universidad 9 0
+Isla_Sur 2 -5
+Terminal Centro 3.00
+Terminal Mirador 4.00
+Mirador Hospital 6.50
+Centro Parque 3.20
+Centro Hospital 4.50
+Parque Universidad 3.10
+Hospital Universidad 4.30
+Universidad Hospital 4.30
+Isla_Sur Terminal 5.50
